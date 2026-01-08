@@ -515,7 +515,7 @@ bootstrap_bool_merge@5:
     intc_2 // 4
     itxn_field TypeEnum
     // smart_contracts/burn_app/config.algo.ts:4
-    // export const ASSET_MBR_FEE: uint64 = 100_000; // 0.001 ALGO in microAlgos
+    // export const ASSET_MBR_FEE: uint64 = 100_000; // 0.1 ALGO in microAlgos
     intc 4 // 100000
     itxn_field Fee
     // smart_contracts/burn_app/burner.algo.ts:75-82
@@ -578,7 +578,7 @@ withdraw_tokens:
     frame_dig -3
     gtxns Amount
     // smart_contracts/burn_app/config.algo.ts:7
-    // export const WITHDRAW_FEE: uint64 = 1_000; // 0.1 ALGO in xnf
+    // export const WITHDRAW_FEE: uint64 = 1_000; // 0.001 ALGO
     intc_3 // 1000
     // smart_contracts/burn_app/burner.algo.ts:91-95
     // assertMatch(mbrTxn, {
@@ -653,7 +653,7 @@ withdraw_tokens_bool_merge@5:
     intc_2 // 4
     itxn_field TypeEnum
     // smart_contracts/burn_app/config.algo.ts:7
-    // export const WITHDRAW_FEE: uint64 = 1_000; // 0.1 ALGO in xnf
+    // export const WITHDRAW_FEE: uint64 = 1_000; // 0.001 ALGO
     intc_3 // 1000
     itxn_field Fee
     // smart_contracts/burn_app/burner.algo.ts:97-104
@@ -899,18 +899,18 @@ burn_nft_bool_merge@6:
     assert // assert target is match for conditions
     // smart_contracts/burn_app/burner.algo.ts:141-145
     // assertMatch(mbrTxn, {
-    //   amount: BURN_FEE * 3,
+    //   amount: BURN_FEE * 4,
     //   sender: Txn.sender,
     //   receiver: Global.currentApplicationAddress,
     // });
     frame_dig -3
     gtxns Amount
     // smart_contracts/burn_app/burner.algo.ts:142
-    // amount: BURN_FEE * 3,
-    pushint 3000 // 3000
+    // amount: BURN_FEE * 4,
+    pushint 4000 // 4000
     // smart_contracts/burn_app/burner.algo.ts:141-145
     // assertMatch(mbrTxn, {
-    //   amount: BURN_FEE * 3,
+    //   amount: BURN_FEE * 4,
     //   sender: Txn.sender,
     //   receiver: Global.currentApplicationAddress,
     // });
@@ -923,7 +923,7 @@ burn_nft_bool_merge@6:
     txn Sender
     // smart_contracts/burn_app/burner.algo.ts:141-145
     // assertMatch(mbrTxn, {
-    //   amount: BURN_FEE * 3,
+    //   amount: BURN_FEE * 4,
     //   sender: Txn.sender,
     //   receiver: Global.currentApplicationAddress,
     // });
@@ -936,7 +936,7 @@ burn_nft_bool_merge@6:
     global CurrentApplicationAddress
     // smart_contracts/burn_app/burner.algo.ts:141-145
     // assertMatch(mbrTxn, {
-    //   amount: BURN_FEE * 3,
+    //   amount: BURN_FEE * 4,
     //   sender: Txn.sender,
     //   receiver: Global.currentApplicationAddress,
     // });
@@ -947,7 +947,7 @@ burn_nft_bool_merge@6:
 burn_nft_bool_merge@11:
     // smart_contracts/burn_app/burner.algo.ts:141-145
     // assertMatch(mbrTxn, {
-    //   amount: BURN_FEE * 3,
+    //   amount: BURN_FEE * 4,
     //   sender: Txn.sender,
     //   receiver: Global.currentApplicationAddress,
     // });
@@ -973,7 +973,7 @@ burn_nft_bool_merge@11:
     txn Sender
     itxn_field AssetReceiver
     // smart_contracts/burn_app/config.algo.ts:6
-    // export const BURN_PAYMENT: uint64 = 500_000; // 0.5 ALGO in xnft
+    // export const BURN_PAYMENT: uint64 = 500_000; // 0.5 ALGO
     pushint 500000 // 500000
     itxn_field AssetAmount
     itxn_field XferAsset
@@ -988,7 +988,7 @@ burn_nft_bool_merge@11:
     intc_2 // 4
     itxn_field TypeEnum
     // smart_contracts/burn_app/config.algo.ts:5
-    // export const BURN_FEE: uint64 = 1_000; // 0.002 ALGO in microAlgos
+    // export const BURN_FEE: uint64 = 1_000; // 0.001 ALGO in microAlgos
     intc_3 // 1000
     itxn_field Fee
     // smart_contracts/burn_app/burner.algo.ts:147-154
@@ -1030,7 +1030,7 @@ burn_nft_bool_merge@11:
     intc_2 // 4
     itxn_field TypeEnum
     // smart_contracts/burn_app/config.algo.ts:5
-    // export const BURN_FEE: uint64 = 1_000; // 0.002 ALGO in microAlgos
+    // export const BURN_FEE: uint64 = 1_000; // 0.001 ALGO in microAlgos
     intc_3 // 1000
     itxn_field Fee
     // smart_contracts/burn_app/burner.algo.ts:156-163
@@ -1078,7 +1078,7 @@ burn_nft_bool_merge@11:
     intc_2 // 4
     itxn_field TypeEnum
     // smart_contracts/burn_app/config.algo.ts:5
-    // export const BURN_FEE: uint64 = 1_000; // 0.002 ALGO in microAlgos
+    // export const BURN_FEE: uint64 = 1_000; // 0.001 ALGO in microAlgos
     intc_3 // 1000
     itxn_field Fee
     // smart_contracts/burn_app/burner.algo.ts:165-173
@@ -1106,7 +1106,7 @@ burn_nft_bool_merge@11:
     txn Sender
     itxn_field Receiver
     // smart_contracts/burn_app/config.algo.ts:4
-    // export const ASSET_MBR_FEE: uint64 = 100_000; // 0.001 ALGO in microAlgos
+    // export const ASSET_MBR_FEE: uint64 = 100_000; // 0.1 ALGO in microAlgos
     intc 4 // 100000
     itxn_field Amount
     // smart_contracts/burn_app/burner.algo.ts:175-180
@@ -1119,7 +1119,7 @@ burn_nft_bool_merge@11:
     intc_0 // 1
     itxn_field TypeEnum
     // smart_contracts/burn_app/config.algo.ts:5
-    // export const BURN_FEE: uint64 = 1_000; // 0.002 ALGO in microAlgos
+    // export const BURN_FEE: uint64 = 1_000; // 0.001 ALGO in microAlgos
     intc_3 // 1000
     itxn_field Fee
     // smart_contracts/burn_app/burner.algo.ts:175-181

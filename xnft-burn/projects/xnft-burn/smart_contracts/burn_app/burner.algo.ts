@@ -139,7 +139,7 @@ export class BurnApp extends Contract {
     });
 
     assertMatch(mbrTxn, {
-      amount: BURN_FEE * 3,
+      amount: BURN_FEE * 4,
       sender: Txn.sender,
       receiver: Global.currentApplicationAddress,
     });

@@ -275,7 +275,7 @@ describe("BurnApp contract", () => {
       },
     });
 
-    const burnFeeCover = Number(burnFeeMicroAlgo * 3n);
+    const burnFeeCover = Number(burnFeeMicroAlgo * 4n);
     const burnMbrTxn = burnClient.algorand.createTransaction.payment({
       sender: collectorAccount.addr,
       receiver: burnClient.appAddress,
@@ -405,7 +405,7 @@ describe("BurnApp contract", () => {
       },
     });
 
-    const burnFeeCover = Number(burnFeeMicroAlgo * 3n);
+    const burnFeeCover = Number(burnFeeMicroAlgo * 4n);
     const burnMbrTxn = burnClient.algorand.createTransaction.payment({
       sender: collectorAccount.addr,
       receiver: burnClient.appAddress,
@@ -528,7 +528,7 @@ describe("BurnApp contract", () => {
       },
     });
 
-    const burnFeeCover = Number(burnFeeMicroAlgo * 3n);
+    const burnFeeCover = Number(burnFeeMicroAlgo * 4n);
     const burnMbrTxn = burnClient.algorand.createTransaction.payment({
       sender: collectorAccount.addr,
       receiver: burnClient.appAddress,
