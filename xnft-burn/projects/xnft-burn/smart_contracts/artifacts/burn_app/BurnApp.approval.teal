@@ -264,8 +264,8 @@ createApplication:
     // contract_version = GlobalState<uint64>();
     pushbytes "contract_version"
     // smart_contracts/burn_app/burner.algo.ts:18
-    // const CONTRACT_VERSION: uint64 = 3000;
-    pushint 3000 // 3000
+    // const CONTRACT_VERSION: uint64 = 4000;
+    pushint 4000 // 4000
     // smart_contracts/burn_app/burner.algo.ts:35
     // this.contract_version.value = CONTRACT_VERSION;
     app_global_put

@@ -1822,14 +1822,14 @@
       ]
     },
     "400": {
-      "op": "pushint 3000 // 3000",
+      "op": "pushint 4000 // 4000",
       "defined_out": [
         "\"contract_version\"",
-        "3000"
+        "4000"
       ],
       "stack_out": [
         "\"contract_version\"",
-        "3000"
+        "4000"
       ]
     },
     "403": {
