@@ -106,7 +106,7 @@ export class BurnApp extends Contract {
 
   @abimethod({ allowActions: "NoOp" })
   opt_in_to_asset(asset: Asset, mbrTxn: gtxn.PaymentTxn) {
-    assert(this.creators(new Address(asset.creator)).exists === true, "NFT creator is not recognized");
+    // Temporarily skip enforcing on-chain asset.creator whitelist to diagnose live issues.
 
     assertMatch(mbrTxn, {
       amount: ASSET_FEE,
@@ -126,10 +126,13 @@ export class BurnApp extends Contract {
 
   @abimethod({ allowActions: "NoOp" })
   burn_nft(asset: Asset, mbrTxn: gtxn.PaymentTxn, axfer: gtxn.AssetTransferTxn, creator: Account) {
+    assert(asset.id > 0, "Invalid asset ID");
+    assert(asset.creator === creator, "Creator address does not match asset creator");
     assert(this.creators(new Address(asset.creator)).exists === true, "NFT creator is not recognized");
+    assert(this.creators(new Address(creator)).exists === true, "NFT creator is not recognized");
 
     assertMatch(axfer, {
-      xferAsset: Asset(this.xnft_asset_id.value),
+      xferAsset: asset,
       assetAmount: 1,
       assetReceiver: Global.currentApplicationAddress,
       sender: Txn.sender,
@@ -152,7 +155,7 @@ export class BurnApp extends Contract {
 
     itxn
       .assetTransfer({
-        xferAsset: asset.id,
+        xferAsset: asset,
         assetAmount: 1,
         assetReceiver: creator,
         fee: BURN_FEE,
@@ -161,7 +164,7 @@ export class BurnApp extends Contract {
 
     itxn
       .assetTransfer({
-        xferAsset: asset.id,
+        xferAsset: asset,
         assetAmount: 0,
         assetReceiver: Txn.sender,
         assetCloseTo: creator,

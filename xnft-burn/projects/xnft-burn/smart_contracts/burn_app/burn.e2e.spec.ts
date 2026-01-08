@@ -259,15 +259,6 @@ describe("BurnApp contract", () => {
       amount: 1n,
     });
 
-    burnClient.algorand.setSignerFromAccount(managerAccount);
-    const collectorRewardSeed = burnPaymentUnits + 5n;
-    await burnClient.algorand.send.assetTransfer({
-      sender: managerAccount.addr,
-      receiver: collectorAccount.addr,
-      assetId: rewardAssetId,
-      amount: collectorRewardSeed,
-    });
-
     burnClient.algorand.setSignerFromAccount(collectorAccount);
     const optInMbrTxn = burnClient.algorand.createTransaction.payment({
       sender: collectorAccount.addr,
@@ -284,13 +275,6 @@ describe("BurnApp contract", () => {
       },
     });
 
-    await burnClient.algorand.send.assetTransfer({
-      sender: collectorAccount.addr,
-      receiver: burnClient.appAddress,
-      assetId: nftAssetId,
-      amount: 1n,
-    });
-
     const burnFeeCover = Number(burnFeeMicroAlgo * 3n);
     const burnMbrTxn = burnClient.algorand.createTransaction.payment({
       sender: collectorAccount.addr,
@@ -301,7 +285,7 @@ describe("BurnApp contract", () => {
     const axferTxn = burnClient.algorand.createTransaction.assetTransfer({
       sender: collectorAccount.addr,
       receiver: burnClient.appAddress,
-      assetId: rewardAssetId,
+      assetId: nftAssetId,
       amount: 1n,
     });
 
@@ -322,7 +306,252 @@ describe("BurnApp contract", () => {
     expect(creatorHolding.balance).toEqual(1n);
 
     const collectorHolding = await burnClient.algorand.asset.getAccountInformation(collectorAccount.addr, rewardAssetId);
-    const expectedCollectorBalance = collectorRewardSeed - 1n + burnPaymentUnits;
-    expect(collectorHolding.balance).toEqual(expectedCollectorBalance);
+    expect(collectorHolding.balance).toEqual(burnPaymentUnits);
+  });
+
+  test("rejects burns when creator argument does not match asset creator", async () => {
+    const { burnClient, managerAccount, recognizedCreator, collectorAccount, outsiderAccount } = await deployBurnApp();
+    burnClient.algorand.setSignerFromAccount(managerAccount);
+
+    await burnClient.send.addCreator({
+      args: {
+        creatorAddress: recognizedCreator.addr.toString(),
+        appId: 777n,
+      },
+    });
+
+    const rewardAssetId = (
+      await burnClient.algorand.send.assetCreate({
+        sender: managerAccount.addr,
+        total: 10_000_000_000n,
+        decimals: 6,
+        defaultFrozen: false,
+        unitName: "xNFT",
+        assetName: "xNFT Reward",
+        manager: managerAccount.addr,
+        reserve: managerAccount.addr,
+      })
+    ).assetId;
+
+    const bootstrapMbrTxn = burnClient.algorand.createTransaction.payment({
+      sender: managerAccount.addr,
+      receiver: burnClient.appAddress,
+      amount: microAlgos(bootstrapFeeMicroAlgo),
+    });
+
+    await burnClient.send.bootstrap({
+      args: {
+        xnftAssetId: rewardAssetId,
+        mbrTxn: bootstrapMbrTxn,
+      },
+    });
+
+    await burnClient.algorand.send.assetTransfer({
+      sender: managerAccount.addr,
+      receiver: burnClient.appAddress,
+      assetId: rewardAssetId,
+      amount: burnPaymentUnits,
+    });
+
+    burnClient.algorand.setSignerFromAccount(outsiderAccount);
+    const outsiderNftAssetId = (
+      await burnClient.algorand.send.assetCreate({
+        sender: outsiderAccount.addr,
+        total: 1n,
+        decimals: 0,
+        defaultFrozen: false,
+        unitName: "BRN",
+        assetName: "Unrecognized Creator NFT",
+        manager: outsiderAccount.addr,
+        reserve: outsiderAccount.addr,
+      })
+    ).assetId;
+
+    burnClient.algorand.setSignerFromAccount(collectorAccount);
+    await burnClient.algorand.send.assetTransfer({
+      sender: collectorAccount.addr,
+      receiver: collectorAccount.addr,
+      assetId: outsiderNftAssetId,
+      amount: 0n,
+    });
+
+    await burnClient.algorand.send.assetTransfer({
+      sender: collectorAccount.addr,
+      receiver: collectorAccount.addr,
+      assetId: rewardAssetId,
+      amount: 0n,
+    });
+
+    burnClient.algorand.setSignerFromAccount(outsiderAccount);
+    await burnClient.algorand.send.assetTransfer({
+      sender: outsiderAccount.addr,
+      receiver: collectorAccount.addr,
+      assetId: outsiderNftAssetId,
+      amount: 1n,
+    });
+
+    burnClient.algorand.setSignerFromAccount(collectorAccount);
+    const optInMbrTxn = burnClient.algorand.createTransaction.payment({
+      sender: collectorAccount.addr,
+      receiver: burnClient.appAddress,
+      amount: microAlgos(assetOptInFee),
+    });
+
+    await burnClient.send.optInToAsset({
+      sender: collectorAccount.addr,
+      args: {
+        asset: outsiderNftAssetId,
+        mbrTxn: optInMbrTxn,
+      },
+    });
+
+    const burnFeeCover = Number(burnFeeMicroAlgo * 3n);
+    const burnMbrTxn = burnClient.algorand.createTransaction.payment({
+      sender: collectorAccount.addr,
+      receiver: burnClient.appAddress,
+      amount: microAlgos(burnFeeCover),
+    });
+
+    const axferTxn = burnClient.algorand.createTransaction.assetTransfer({
+      sender: collectorAccount.addr,
+      receiver: burnClient.appAddress,
+      assetId: outsiderNftAssetId,
+      amount: 1n,
+    });
+
+    await expect(
+      burnClient.send.burnNft({
+        sender: collectorAccount.addr,
+        args: {
+          asset: outsiderNftAssetId,
+          mbrTxn: burnMbrTxn,
+          axfer: axferTxn,
+          creator: recognizedCreator.addr.toString(),
+        },
+      })
+    ).rejects.toThrow(/Creator address does not match asset creator/);
+  });
+
+  test("rejects burns when sender spoofs creator parameter", async () => {
+    const { burnClient, managerAccount, recognizedCreator, collectorAccount } = await deployBurnApp();
+    burnClient.algorand.setSignerFromAccount(managerAccount);
+
+    await burnClient.send.addCreator({
+      args: {
+        creatorAddress: recognizedCreator.addr.toString(),
+        appId: 888n,
+      },
+    });
+
+    const rewardAssetId = (
+      await burnClient.algorand.send.assetCreate({
+        sender: managerAccount.addr,
+        total: 10_000_000_000n,
+        decimals: 6,
+        defaultFrozen: false,
+        unitName: "xNFT",
+        assetName: "xNFT Reward",
+        manager: managerAccount.addr,
+        reserve: managerAccount.addr,
+      })
+    ).assetId;
+
+    const bootstrapMbrTxn = burnClient.algorand.createTransaction.payment({
+      sender: managerAccount.addr,
+      receiver: burnClient.appAddress,
+      amount: microAlgos(bootstrapFeeMicroAlgo),
+    });
+
+    await burnClient.send.bootstrap({
+      args: {
+        xnftAssetId: rewardAssetId,
+        mbrTxn: bootstrapMbrTxn,
+      },
+    });
+
+    await burnClient.algorand.send.assetTransfer({
+      sender: managerAccount.addr,
+      receiver: burnClient.appAddress,
+      assetId: rewardAssetId,
+      amount: burnPaymentUnits,
+    });
+
+    burnClient.algorand.setSignerFromAccount(recognizedCreator);
+    const nftAssetId = (
+      await burnClient.algorand.send.assetCreate({
+        sender: recognizedCreator.addr,
+        total: 1n,
+        decimals: 0,
+        defaultFrozen: false,
+        unitName: "BRN",
+        assetName: "Recognized Creator NFT",
+        manager: recognizedCreator.addr,
+        reserve: recognizedCreator.addr,
+      })
+    ).assetId;
+
+    burnClient.algorand.setSignerFromAccount(collectorAccount);
+    await burnClient.algorand.send.assetTransfer({
+      sender: collectorAccount.addr,
+      receiver: collectorAccount.addr,
+      assetId: nftAssetId,
+      amount: 0n,
+    });
+
+    await burnClient.algorand.send.assetTransfer({
+      sender: collectorAccount.addr,
+      receiver: collectorAccount.addr,
+      assetId: rewardAssetId,
+      amount: 0n,
+    });
+
+    burnClient.algorand.setSignerFromAccount(recognizedCreator);
+    await burnClient.algorand.send.assetTransfer({
+      sender: recognizedCreator.addr,
+      receiver: collectorAccount.addr,
+      assetId: nftAssetId,
+      amount: 1n,
+    });
+
+    burnClient.algorand.setSignerFromAccount(collectorAccount);
+    const optInMbrTxn = burnClient.algorand.createTransaction.payment({
+      sender: collectorAccount.addr,
+      receiver: burnClient.appAddress,
+      amount: microAlgos(assetOptInFee),
+    });
+
+    await burnClient.send.optInToAsset({
+      sender: collectorAccount.addr,
+      args: {
+        asset: nftAssetId,
+        mbrTxn: optInMbrTxn,
+      },
+    });
+
+    const burnFeeCover = Number(burnFeeMicroAlgo * 3n);
+    const burnMbrTxn = burnClient.algorand.createTransaction.payment({
+      sender: collectorAccount.addr,
+      receiver: burnClient.appAddress,
+      amount: microAlgos(burnFeeCover),
+    });
+
+    const axferTxn = burnClient.algorand.createTransaction.assetTransfer({
+      sender: collectorAccount.addr,
+      receiver: burnClient.appAddress,
+      assetId: nftAssetId,
+      amount: 1n,
+    });
+
+    await expect(
+      burnClient.send.burnNft({
+        sender: collectorAccount.addr,
+        args: {
+          asset: nftAssetId,
+          mbrTxn: burnMbrTxn,
+          axfer: axferTxn,
+          creator: collectorAccount.addr.toString(),
+        },
+      })
+    ).rejects.toThrow(/Creator address does not match asset creator/);
   });
 });
